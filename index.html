@@ -4,24 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الأناشيد</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="assets/star.svg">
+    <link rel="stylesheet" href="styles.css?v=2">
+    <script defer src="script.js?v=2"></script>
 </head>
 <body data-theme="dark">
-    <header>
-        <button class="menu-toggle">☰</button>
-        <h1>الأناشيد</h1>
-    </header>
-    <aside>
-        <div class="sidebar-controls">
-            <div class="font-controls">
-                <label>حجم الخط:</label>
-                <button id="font-decrease">-</button>
-                <button id="font-increase">+</button>
-            </div>
-            <div class="theme-controls">
-                <label>المظهر:</label>
-                <div class="theme-buttons">
+<header>
+  <button class="catalog" aria-label="فهرس الأناشيد" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 5h14M3 12h14M3 19h14M20 5h1M20 12h1M20 19h1"/></svg>الفهرس</button>
+  <div class="brand"><img src="assets/star.svg" alt="">الأناشيد</div>
+  <div class="actions">
+    <button id="save" aria-label="حفظ في المفضلة" title="المفضلة"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5Z"/></svg></button>
+    <button id="options" aria-label="إعدادات القراءة" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24"><path d="M3 8h6m5 0h7M3 16h10m5 0h3"/><circle cx="11" cy="8" r="2.4"/><circle cx="16" cy="16" r="2.4"/></svg></button>
+  </div>
+  <div id="settings" hidden>
+    <div class="size"><button id="plus" aria-label="تكبير الخط">+</button>حجم الخط<button id="minus" aria-label="تصغير الخط">−</button></div>
+    <div class="theme-buttons">
                     <button class="theme-btn active" data-theme="dark" title="داكن"></button>
                     <button class="theme-btn" data-theme="sunset" title="غروب"></button>
                     <button class="theme-btn" data-theme="ocean" title="محيط"></button>
@@ -29,10 +26,15 @@
                     <button class="theme-btn" data-theme="cream" title="كريمي"></button>
                     <button class="theme-btn" data-theme="warm" title="دافئ"></button>
                     <button class="theme-btn" data-theme="matrix" title="ماتريكس"></button>
-                </div>
-            </div>
-        </div>
-        <ul class="sidebar-nav">
+</div>
+  </div>
+</header>
+<dialog aria-label="فهرس الأناشيد">
+  <div class="top"><strong>فهرس الأناشيد</strong><button id="close" aria-label="إغلاق">×</button></div>
+  <input id="query" type="search" placeholder="ابحث في العناوين والكلمات" aria-label="البحث في الأناشيد">
+  <button id="favorites" aria-pressed="false">المفضلة</button>
+  <span id="total" aria-live="polite"></span>
+  <ul class="sidebar-nav">
             <li><a href="#wathar" class="section-link active">الله قل وذر الوجود وما حوى</a></li>
             <li><a href="#karrer" class="section-link">كرر أيها الإنسان (لَا إِلَه إِلَّا الله)</a></li>
             <li><a href="#tathalalt" class="section-link">تذللت في البلدان حين سبيتني</a></li>
@@ -72,7 +74,13 @@
             <li><a href="#hayyara" class="section-link">حيّر الألباب</a></li>
             <li><a href="#wisal" class="section-link">عيدوا عليّ الوصال عيدوا</a></li>
         </ul>
-    </aside>
+</dialog>
+<div class="scene" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav aria-label="التنقل بين الأناشيد">
+  <a id="prev" aria-label="النشيد السابق">→</a>
+  <button class="catalog" id="position"></button>
+  <a id="next" aria-label="النشيد التالي">←</a>
+</nav>
     <main>
         <section id="wathar" class="content-section active">
             <h2>الله قل وذر الوجود وما حوى</h2>
@@ -1395,9 +1403,6 @@
                 </p>
         </section>
     </main>
-    <footer>
-        <p>الأناشيد &copy; ٢٠٢٥</p>
-    </footer> 
-    <script src="script.js"></script>
+<footer><a id="continue"></a></footer>
 </body>
 </html>

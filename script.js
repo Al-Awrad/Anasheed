@@ -1,147 +1,150 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Get all section links
-    const sectionLinks = document.querySelectorAll('.section-link');
-    const menuToggle = document.querySelector('.menu-toggle');
-    const sidebar = document.querySelector('aside');
-    
-    // Font size and theme controls
-    let currentFontSize = 1;
-    const minFontSize = 1;
-    const maxFontSize = 3;
-    const fontStep = 0.5;
-    
-    // Mobile menu toggle
-    menuToggle.addEventListener('click', function() {
-        if (sidebar.style.display === 'none' || sidebar.style.display === '') {
-            sidebar.style.display = 'block';
-        } else {
-            sidebar.style.display = 'none';
-        }
-    });
-    
-    // Add click event to each link
-    sectionLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            
-            // Get the target section ID
-            const targetId = this.getAttribute('href').substring(1);
-            
-            // Remove active class from all links and sections
-            sectionLinks.forEach(l => l.classList.remove('active'));
-            document.querySelectorAll('.content-section').forEach(section => {
-                section.classList.remove('active');
-            });
-            
-            // Add active class to clicked link and target section
-            this.classList.add('active');
-            document.getElementById(targetId).classList.add('active');
-            
-            // Hide menu on mobile after selection
-            if (window.innerWidth <= 768) {
-                sidebar.style.display = 'none';
-            }
-            
-            // Scroll to top of content on mobile
-            window.scrollTo(0, 0);
-        });
-    });
-    
-    // Initial setup for mobile devices
-    function setupForMobile() {
-        if (window.innerWidth <= 768) {
-            sidebar.style.display = 'none';
-        } else {
-            sidebar.style.display = 'block';
-        }
-    }
-    
-    // Run setup on load and window resize
-    setupForMobile();
-    window.addEventListener('resize', setupForMobile);
-    
-    // Mobile header hide/show on scroll
-    let lastScrollY = 0;
-    const header = document.querySelector('header');
-    
-    function handleScroll() {
-        if (window.innerWidth <= 768) {
-            const currentScrollY = window.scrollY;
-            
-            if (currentScrollY > lastScrollY && currentScrollY > 100) {
-                // Scrolling down - hide header
-                header.classList.add('hidden');
-            } else if (currentScrollY < lastScrollY || currentScrollY <= 50) {
-                // Scrolling up or near top - show header
-                header.classList.remove('hidden');
-            }
-            
-            lastScrollY = currentScrollY;
-        }
-    }
-    
-    window.addEventListener('scroll', handleScroll);
-    
-    // Font size controls
-    const fontIncreaseBtn = document.getElementById('font-increase');
-    const fontDecreaseBtn = document.getElementById('font-decrease');
-    
-    // Load saved font size
-    const savedFontSize = localStorage.getItem('fontSizeMultiplier');
-    if (savedFontSize) {
-        currentFontSize = parseFloat(savedFontSize);
-        updateFontSize();
-    }
-    
-    function updateFontSize() {
-        document.documentElement.style.setProperty('--paragraph-font-size-multiplier', currentFontSize);
-        localStorage.setItem('fontSizeMultiplier', currentFontSize.toString());
-    }
-    
-    fontIncreaseBtn.addEventListener('click', function() {
-        if (currentFontSize < maxFontSize) {
-            currentFontSize = Math.round((currentFontSize + fontStep) * 10) / 10;
-            updateFontSize();
-        }
-    });
-    
-    fontDecreaseBtn.addEventListener('click', function() {
-        if (currentFontSize > minFontSize) {
-            currentFontSize = Math.round((currentFontSize - fontStep) * 10) / 10;
-            updateFontSize();
-        }
-    });
-    
-    // Theme controls
-    const themeButtons = document.querySelectorAll('.theme-btn');
-    
-    // Load saved theme
-    const savedTheme = localStorage.getItem('selectedTheme') || 'dark';
-    document.body.setAttribute('data-theme', savedTheme);
-    
-    // Update active theme button
-    themeButtons.forEach(btn => {
-        btn.classList.remove('active');
-        if (btn.getAttribute('data-theme') === savedTheme) {
-            btn.classList.add('active');
-        }
-    });
-    
-    themeButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const selectedTheme = this.getAttribute('data-theme');
-            
-            // Remove active class from all theme buttons
-            themeButtons.forEach(btn => btn.classList.remove('active'));
-            
-            // Add active class to clicked button
-            this.classList.add('active');
-            
-            // Apply theme to body
-            document.body.setAttribute('data-theme', selectedTheme);
-            
-            // Save theme preference
-            localStorage.setItem('selectedTheme', selectedTheme);
-        });
-    });
+const $ = (selector) => document.querySelector(selector);
+const songs = [...document.querySelectorAll("main section")];
+const links = [...document.querySelectorAll(".section-link")];
+const dialog = $("dialog"),
+  settings = $("#settings"),
+  query = $("#query");
+const numeral = (n) => n.toLocaleString("ar-EG");
+const normalize = (s) =>
+  s
+    .normalize("NFKD")
+    .replace(/[ـ\p{M}]/gu, "")
+    .replace(/ى/g, "ي")
+    .replace(/\s+/g, " ")
+    .trim();
+const searchable = songs.map((s) => normalize(s.textContent));
+function read(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem("anasheed." + key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function write(key, value) {
+  try {
+    localStorage.setItem("anasheed." + key, JSON.stringify(value));
+  } catch {}
+}
+let index = 0,
+  scale = read("size", 1);
+const saved = new Set(read("favorites", []));
+function mark() {
+  const active = saved.has(songs[index].id);
+  $("#save").setAttribute("aria-pressed", active);
+  $("#save").setAttribute(
+    "aria-label",
+    active ? "إزالة من المفضلة" : "حفظ في المفضلة",
+  );
+}
+$("#save").onclick = () => {
+  const id = songs[index].id;
+  if (saved.has(id)) saved.delete(id);
+  else saved.add(id);
+  write("favorites", [...saved]);
+  mark();
+};
+function display() {
+  index = Math.max(
+    0,
+    songs.findIndex((s) => location.hash === "#" + s.id),
+  );
+  songs.forEach((song, i) => song.classList.toggle("active", i === index));
+  links.forEach((link, i) => {
+    link.classList.toggle("active", i === index);
+    if (i === index) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  const next = (index + 1) % songs.length;
+  $("#prev").href = links[(index + songs.length - 1) % songs.length].hash;
+  $("#next").href = $("#continue").href = links[next].hash;
+  $("#continue").textContent = "التالي  ·  " + links[next].textContent + "  ←";
+  $("#position").textContent =
+    "النشيد " + numeral(index + 1) + " من " + numeral(songs.length);
+  document.title = links[index].textContent + " | الأناشيد";
+  mark();
+  setOptions(false);
+  window.scrollTo(0, 0);
+}
+function filter() {
+  const term = normalize(query.value),
+    only = $("#favorites").getAttribute("aria-pressed") === "true";
+  let count = 0;
+  links.forEach((link, i) => {
+    const match =
+      searchable[i].includes(term) && (!only || saved.has(songs[i].id));
+    link.parentElement.hidden = !match;
+    if (match) count++;
+  });
+  $("#total").textContent = count
+    ? numeral(count) + " من " + numeral(songs.length)
+    : only && !saved.size
+      ? "لم تحفظ أي نشيد بعد"
+      : "لا توجد نتائج";
+}
+links.forEach((link, i) => {
+  link.dataset.number = numeral(i + 1);
+  link.onclick = () => {
+    dialog.close();
+    if (i === index) window.scrollTo(0, 0);
+  };
 });
+query.oninput = filter;
+$("#favorites").onclick = (e) => {
+  const btn = e.currentTarget;
+  btn.setAttribute("aria-pressed", btn.getAttribute("aria-pressed") !== "true");
+  filter();
+};
+document.querySelectorAll(".catalog").forEach(
+  (b) =>
+    (b.onclick = () => {
+      query.value = "";
+      $("#favorites").setAttribute("aria-pressed", false);
+      filter();
+      dialog.showModal();
+      links[index].scrollIntoView({ block: "center" });
+    }),
+);
+$("#close").onclick = () => dialog.close();
+dialog.onclick = (e) => {
+  if (e.target === dialog && e.clientX < dialog.getBoundingClientRect().left)
+    dialog.close();
+};
+function setOptions(show) {
+  settings.hidden = !show;
+  $("#options").setAttribute("aria-expanded", show);
+}
+$("#options").onclick = () => setOptions(settings.hidden);
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("#options,#settings")) setOptions(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !settings.hidden) {
+    setOptions(false);
+    $("#options").focus();
+  }
+});
+function resize(delta) {
+  scale = Math.max(0.8, Math.min(3, Math.round((scale + delta) * 10) / 10));
+  document.documentElement.style.setProperty("--scale", scale);
+  $("#plus").disabled = scale >= 3;
+  $("#minus").disabled = scale <= 0.8;
+  write("size", scale);
+}
+$("#plus").onclick = () => resize(0.1);
+$("#minus").onclick = () => resize(-0.1);
+function theme(name) {
+  document.body.dataset.theme = name;
+  for (const b of document.querySelectorAll(".theme-btn")) {
+    b.setAttribute("aria-label", b.title);
+    b.setAttribute("aria-pressed", b.dataset.theme === name);
+    b.onclick = () => {
+      theme(b.dataset.theme);
+      write("theme", b.dataset.theme);
+    };
+  }
+}
+history.scrollRestoration = "manual";
+window.addEventListener("hashchange", display);
+theme(read("theme", "dark"));
+resize(0);
+display();
