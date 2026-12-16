@@ -1,12 +1,14 @@
 @font-face {
   font-family: Amiri;
   src: url(assets/amiri-arabic-400-normal.woff2);
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
   font-display: swap;
 }
 @font-face {
   font-family: Amiri;
   font-weight: 700;
   src: url(assets/amiri-arabic-700-normal.woff2);
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC;
   font-display: swap;
 }
 @font-face {
@@ -35,7 +37,7 @@
   --glass: #143931;
   --halo: #2d5445;
 }
-[data-theme="matrix"] {
+:root[data-theme="matrix"], .theme-btn[data-theme="matrix"] {
   --bg: #09120e;
   --glass: #13241a;
   --halo: #11452e;
@@ -56,17 +58,19 @@
   --glass: #fbe8d3;
   --halo: #eab784;
 }
-body:is([data-theme="cream"], [data-theme="warm"]) {
+:root:is([data-theme="cream"], [data-theme="warm"]) {
   --ink: #36202c;
   --gold: #804421;
   --title: #63233e;
   --line: #c79967;
 }
-body {
+:root {
   --gold: #efc384;
   --ink: #fff1de;
   --title: #ffe2ab;
   --line: #ac765667;
+}
+body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
@@ -481,5 +485,55 @@ li a.active {
   }
   h2 {
     font-size: 27px;
+  }
+}
+
+/* Supply both mirrored punctuation glyphs from the same Amiri subset. */
+@font-face {
+  font-family: Amiri;
+  font-weight: 400;
+  src: url(assets/amiri-latin-400-normal.woff2);
+  unicode-range: U+0028-0029;
+  font-display: swap;
+}
+@font-face {
+  font-family: Amiri;
+  font-weight: 700;
+  src: url(assets/amiri-latin-700-normal.woff2);
+  unicode-range: U+0028-0029;
+  font-display: swap;
+}
+
+@media (forced-colors: none) {
+  :root, dialog, .sidebar-nav {
+    --track: var(--bg);
+    --thumb: color-mix(in srgb, var(--gold) 72%, var(--track));
+    scrollbar-color: var(--thumb) var(--track);
+    scrollbar-width: thin;
+  }
+  dialog, .sidebar-nav {
+    --track: var(--glass);
+  }
+  @supports selector(::-webkit-scrollbar) {
+    :root, dialog, .sidebar-nav {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {
+      background: var(--track);
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--thumb);
+      border: 3px solid var(--track);
+      border-radius: 12px;
+      min-height: 40px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--gold);
+    }
   }
 }

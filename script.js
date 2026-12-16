@@ -133,7 +133,7 @@ function resize(delta) {
 $("#plus").onclick = () => resize(0.1);
 $("#minus").onclick = () => resize(-0.1);
 function theme(name) {
-  document.body.dataset.theme = name;
+  document.documentElement.dataset.theme = name;
   for (const b of document.querySelectorAll(".theme-btn")) {
     b.setAttribute("aria-label", b.title);
     b.setAttribute("aria-pressed", b.dataset.theme === name);
